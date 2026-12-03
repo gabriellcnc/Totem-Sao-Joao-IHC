@@ -204,33 +204,9 @@
         Ambiente de demonstração — nenhum dado bancário real é solicitado.
       </p>
 
-      <div class="card-panel pay-amount-card">
-        <span class="panel-title">Valor a pagar agora</span>
-        <div id="payPaidList" class="pay-paid-list"></div>
-        <div class="pay-amount-row">
-          <div id="payAmountDisplay" class="pay-amount-display" aria-live="polite">R$ 0,00</div>
-          <button id="btnToggleKeypad" class="btn-azul" type="button">Alterar valor</button>
-        </div>
-        <div id="payAmountHint" class="pay-amount-hint"></div>
-        <div id="payKeypad" class="pay-keypad">
-          <button type="button" class="pay-key" data-key="1">1</button>
-          <button type="button" class="pay-key" data-key="2">2</button>
-          <button type="button" class="pay-key" data-key="3">3</button>
-          <button type="button" class="pay-key" data-key="4">4</button>
-          <button type="button" class="pay-key" data-key="5">5</button>
-          <button type="button" class="pay-key" data-key="6">6</button>
-          <button type="button" class="pay-key" data-key="7">7</button>
-          <button type="button" class="pay-key" data-key="8">8</button>
-          <button type="button" class="pay-key" data-key="9">9</button>
-          <button type="button" class="pay-key" data-key="00">00</button>
-          <button type="button" class="pay-key" data-key="0">0</button>
-          <button type="button" class="pay-key" data-key="back" aria-label="Apagar">⌫</button>
-          <button type="button" class="pay-key wide" data-key="all">Pagar tudo que falta</button>
-        </div>
-      </div>
-
+      <span class="panel-title pay-step-title">1. Escolha a forma de pagamento</span>
       <div class="pay-list">
-        <button class="pay-option-btn selected" data-pay="Pix (QR Code)" type="button">
+        <button class="pay-option-btn" data-pay="Pix (QR Code)" type="button">
           <span class="pay-opt-icon">💠</span>
           <div>
             <span class="pay-opt-title">Pix (QR Code instantâneo)</span>
@@ -256,6 +232,33 @@
       </div>
 
       <div id="paySimBox" class="pay-sim-box"></div>
+
+      <span class="panel-title pay-step-title">2. Confira o valor e pague</span>
+      <div id="payAmountCard" class="card-panel pay-amount-card locked">
+        <span class="panel-title">Valor a pagar agora</span>
+        <div id="payPaidList" class="pay-paid-list"></div>
+        <div class="pay-amount-row">
+          <div id="payAmountDisplay" class="pay-amount-display" aria-live="polite">R$ 0,00</div>
+          <button id="btnToggleKeypad" class="btn-azul" type="button">Alterar valor</button>
+        </div>
+        <div id="payAmountHint" class="pay-amount-hint"></div>
+        <div id="payKeypad" class="pay-keypad">
+          <button type="button" class="pay-key" data-key="1">1</button>
+          <button type="button" class="pay-key" data-key="2">2</button>
+          <button type="button" class="pay-key" data-key="3">3</button>
+          <button type="button" class="pay-key" data-key="4">4</button>
+          <button type="button" class="pay-key" data-key="5">5</button>
+          <button type="button" class="pay-key" data-key="6">6</button>
+          <button type="button" class="pay-key" data-key="7">7</button>
+          <button type="button" class="pay-key" data-key="8">8</button>
+          <button type="button" class="pay-key" data-key="9">9</button>
+          <button type="button" class="pay-key" data-key="00">00</button>
+          <button type="button" class="pay-key" data-key="0">0</button>
+          <button type="button" class="pay-key" data-key="back" aria-label="Apagar">⌫</button>
+          <button type="button" class="pay-key wide" data-key="all">Pagar tudo que falta</button>
+        </div>
+      </div>
+
     </div>
 
     <div class="bottom-summary-bar">
@@ -315,6 +318,7 @@
         <div id="dlgIcon" class="dlg-icon" aria-hidden="true"></div>
         <h3 id="dlgTitle" class="dlg-title"></h3>
         <p id="dlgText" class="dlg-text"></p>
+        <div id="dlgExtra" class="dlg-extra"></div>
         <div id="dlgBtns" class="dlg-btns"></div>
       </div>
     </div>

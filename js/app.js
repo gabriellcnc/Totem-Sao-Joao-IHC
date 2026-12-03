@@ -76,7 +76,7 @@
     cart: [],
     cpf: '',
     pbmActive: false,
-    paymentMethod: 'Pix (QR Code)',
+    paymentMethod: '',   /* nenhuma forma escolhida até a pessoa tocar numa opção */
     payments: [],
     payCents: 0,
     payTyping: false,
@@ -387,6 +387,10 @@
   function totalCents() { return Math.round(getTotals().total * 100); }
   function paidCents() { return state.payments.reduce((sum, p) => sum + p.cents, 0); }
   function remainingCents() { return Math.max(0, totalCents() - paidCents()); }
+  function resetPayMethod() {
+    state.paymentMethod = '';
+    document.querySelectorAll('.pay-option-btn').forEach(b => b.classList.remove('selected'));
+  }
   function payMethodLabel(m) {
     return m === 'Vale-Alimentação' ? `Vale-Alimentação (${state.vaBrand})` : m;
   }
@@ -420,6 +424,20 @@
     const display = document.getElementById('payAmountDisplay');
     const hint = document.getElementById('payAmountHint');
     const btn = document.getElementById('btnFinalizarPagamento');
+    const card = document.getElementById('payAmountCard');
+
+    if (!state.paymentMethod) {
+      card.classList.add('locked');
+      setKeypadOpen(false);
+      display.textContent = formatBRL(rem / 100);
+      display.classList.remove('invalid');
+      hint.classList.remove('err');
+      hint.textContent = 'Escolha a forma de pagamento acima para liberar.';
+      btn.disabled = true;
+      btn.textContent = 'ESCOLHA A FORMA DE PAGAMENTO';
+      return;
+    }
+    card.classList.remove('locked');
 
     let err = '';
     if (c <= 0) err = 'Digite um valor maior que zero.';
@@ -446,7 +464,7 @@
     }
 
     btn.disabled = !!err;
-    if (!err && c < rem) btn.textContent = `PAGAR ${formatBRL(c / 100)} E CONTINUAR`;
+    btn.textContent = (!err && c < rem) ? `AVANÇAR · ${formatBRL(c / 100)}` : 'AVANÇAR';
   }
 
   function pressPayKey(k) {
@@ -477,57 +495,35 @@
   function updatePaySimPreview() {
     const box = document.getElementById('paySimBox');
     const btnMainPay = document.getElementById('btnFinalizarPagamento');
-    const offlineNotice = state.offline
-      ? `<div style="margin-top:8px; padding:7px 10px; border-radius:8px; background:var(--amarelo-bg); border:1px solid var(--amarelo-borda); color:#92400E; font-size:12.5px; font-weight:800;">📡 Modo Offline: transação autorizada em contingência local.</div>`
-      : '';
+    const m = state.paymentMethod;
 
-    if (state.paymentMethod.startsWith('Pix')) {
-      btnMainPay.textContent = 'FINALIZAR PAGAMENTO';
+    box.classList.toggle('pay-choose', !m);
+    box.style.display = '';
+    if (!m) {
       box.innerHTML = `
-        <strong style="display:block; font-size:clamp(14px, 1.7cqw, 21px); margin-bottom:8px;">QR Code Pix Simulado</strong>
-        <svg width="120" height="120" viewBox="0 0 100 100" fill="#003399" style="border:2px solid var(--azul); border-radius:10px; padding:6px; background:#FFFFFF;">
-          <rect x="8" y="8" width="26" height="26" fill="none" stroke="#003399" stroke-width="6"/>
-          <rect x="15" y="15" width="12" height="12"/>
-          <rect x="66" y="8" width="26" height="26" fill="none" stroke="#003399" stroke-width="6"/>
-          <rect x="73" y="15" width="12" height="12"/>
-          <rect x="8" y="66" width="26" height="26" fill="none" stroke="#003399" stroke-width="6"/>
-          <rect x="15" y="73" width="12" height="12"/>
-          <rect x="44" y="14" width="12" height="12"/><rect x="40" y="40" width="20" height="20"/>
-          <rect x="68" y="44" width="18" height="10"/><rect x="46" y="70" width="16" height="18"/>
-        </svg>
-        <p style="margin:6px 0 0 0; font-size:clamp(12.5px, 1.5cqw, 19px); color:var(--texto-sec);">Toque no <strong>botão verde</strong> abaixo para simular.</p>
-        ${offlineNotice}
+        <div style="font-size:clamp(30px, 3.5cqw, 44px); margin-bottom:4px;">👆</div>
+        <strong style="display:block; font-size:clamp(14px, 1.7cqw, 21px);">Toque em uma forma de pagamento para continuar</strong>
+        <p style="margin:4px 0 0 0; font-size:clamp(12.5px, 1.5cqw, 19px); color:var(--texto-sec);">O pagamento só é liberado depois que você escolher.</p>
       `;
-    } else if (state.paymentMethod.startsWith('Cartão')) {
-      btnMainPay.textContent = 'FINALIZAR PAGAMENTO';
-      box.innerHTML = `
-        <div style="font-size:clamp(32px, 3.8cqw, 48px); margin-bottom:4px;">💳📶</div>
-        <strong style="display:block; font-size:clamp(14px, 1.7cqw, 21px);">Maquininha pronta para aproximação ou chip</strong>
-        <p style="margin:4px 0 0 0; font-size:clamp(12.5px, 1.5cqw, 19px); color:var(--texto-sec);">Simulação segura — nenhum dado de cartão será lido.</p>
-        ${offlineNotice}
-      `;
-    } else {
+    } else if (m === 'Vale-Alimentação') {
       const brands = ['Alelo', 'Pluxee', 'Ticket', 'VR'];
-      btnMainPay.textContent = 'CONFIRMAR PAGAMENTO COM VALE-ALIMENTAÇÃO';
       box.innerHTML = `
-        <div style="font-size:clamp(30px, 3.5cqw, 44px); margin-bottom:4px;">🥗💳</div>
-        <strong style="display:block; font-size:clamp(14px, 1.7cqw, 21px);">Selecione a bandeira (opcional) e use a maquininha</strong>
+        <strong style="display:block; font-size:clamp(14px, 1.7cqw, 21px);">Selecione a bandeira do seu Vale-Alimentação</strong>
         <div class="va-brands-grid">
           ${brands.map(b => `<button type="button" class="va-brand-chip ${state.vaBrand === b ? 'selected' : ''}" data-va-brand="${b}">${b}</button>`).join('')}
         </div>
-        <p style="margin:4px 0 0 0; font-size:clamp(12.5px, 1.5cqw, 19px); color:var(--texto-sec);">
-          Aproxime ou insira o cartão <strong>Vale-Alimentação (${state.vaBrand})</strong> na maquininha abaixo da tela e digite sua senha.
-        </p>
         <p style="margin:8px 0 0 0; font-size:clamp(12.5px, 1.5cqw, 19px); font-weight:800; color:var(--azul);">Cobre até ${formatBRL(vaLeftCents() / 100)} desta compra (medicamentos não entram).</p>
-        ${offlineNotice}
       `;
-
       box.querySelectorAll('.va-brand-chip').forEach(chip => {
         bindTap(chip, () => {
           state.vaBrand = chip.dataset.vaBrand;
           updatePaySimPreview();
         });
       });
+    } else {
+      /* Pix e cartão: nada a mostrar aqui — as instruções / QR Code aparecem no pop-up ao avançar */
+      box.innerHTML = '';
+      box.style.display = 'none';
     }
 
     updatePayAmountUI();
@@ -813,6 +809,7 @@
     state.lastPayParts = 0;
     state.payCents = 0;
     state.payTyping = false;
+    resetPayMethod();
     setKeypadOpen(false);
     clearTimeout(procTimer);
     stopIdleCount();
@@ -855,12 +852,13 @@
 
   function closeDialog() { dlgEl.classList.remove('open'); dlgOpen = false; }
 
-  function showDialog({ icon, title, text, buttons, speak, spin }) {
+  function showDialog({ icon, title, text, buttons, speak, spin, html }) {
     const ic = document.getElementById('dlgIcon');
     ic.textContent = icon;
     ic.classList.toggle('spin', !!spin);
     document.getElementById('dlgTitle').textContent = title;
     document.getElementById('dlgText').textContent = text;
+    document.getElementById('dlgExtra').innerHTML = html || '';
     const box = document.getElementById('dlgBtns');
     box.innerHTML = '';
     buttons.forEach(b => {
@@ -911,6 +909,7 @@
     document.getElementById('cpfKeypad').classList.remove('open');
     document.getElementById('pbmSavingsBanner').classList.remove('visible');
     scanAlertBox.classList.remove('visible');
+    resetPayMethod();
     setKeypadOpen(false);
     clearTimeout(procTimer);
     closeDialog();
@@ -962,22 +961,63 @@
     return Math.max(0, eligible - used);
   }
 
+  const PIX_QR_SVG = `
+    <svg viewBox="0 0 100 100" fill="#003399" role="img" aria-label="QR Code Pix simulado" style="width:min(46cqw, 260px); height:auto; border:3px solid var(--azul); border-radius:14px; padding:10px; background:#FFFFFF;">
+      <rect x="8" y="8" width="26" height="26" fill="none" stroke="#003399" stroke-width="6"/>
+      <rect x="15" y="15" width="12" height="12"/>
+      <rect x="66" y="8" width="26" height="26" fill="none" stroke="#003399" stroke-width="6"/>
+      <rect x="73" y="15" width="12" height="12"/>
+      <rect x="8" y="66" width="26" height="26" fill="none" stroke="#003399" stroke-width="6"/>
+      <rect x="15" y="73" width="12" height="12"/>
+      <rect x="44" y="14" width="12" height="12"/><rect x="40" y="40" width="20" height="20"/>
+      <rect x="68" y="44" width="18" height="10"/><rect x="46" y="70" width="16" height="18"/>
+    </svg>`;
+
   function startPayment(c) {
     const method = state.paymentMethod;
     const label = payMethodLabel(method);
-    const info = method.startsWith('Pix')
-      ? ['💠', 'Aponte a câmera do celular para o QR Code e confirme no app do banco.']
-      : method.startsWith('Cartão')
-        ? ['💳', 'Aproxime ou insira o cartão na maquininha.']
-        : ['🥗', 'Aproxime ou insira o cartão e digite a senha na maquininha.'];
+    const valor = formatBRL(c / 100);
+    const offlineNotice = state.offline
+      ? `<div style="padding:8px 12px; border-radius:10px; background:var(--amarelo-bg); border:1px solid var(--amarelo-borda); color:#92400E; font-size:clamp(13px,1.5cqw,19px); font-weight:800;">📡 Modo Offline: transação autorizada em contingência local.</div>`
+      : '';
+
+    let icon, title, text, extra;
+    if (method.startsWith('Pix')) {
+      icon = '💠';
+      title = `Pague ${valor} com Pix`;
+      text = 'Aponte a câmera do celular para o QR Code e confirme o pagamento no app do seu banco.';
+      extra = PIX_QR_SVG + offlineNotice;
+    } else if (method.startsWith('Cartão')) {
+      icon = '💳';
+      title = `Pague ${valor} no cartão`;
+      text = 'Aproxime ou insira o cartão na maquininha e siga as instruções que aparecerem nela.';
+      extra = offlineNotice;
+    } else {
+      icon = '🥗';
+      title = `Pague ${valor} com Vale-Alimentação`;
+      text = `Aproxime ou insira o cartão ${state.vaBrand} na maquininha e digite sua senha.`;
+      extra = offlineNotice;
+    }
+
     showDialog({
-      icon: info[0], spin: true,
-      title: `Aguardando pagamento de ${formatBRL(c / 100)}…`,
-      text: info[1],
-      buttons: [{ label: 'Cancelar este pagamento', cls: 'sec', onClick: () => { clearTimeout(procTimer); showToast('Pagamento cancelado. Nada foi cobrado.', 'info'); } }],
-      speak: `Aguardando pagamento de ${formatBRL(c / 100)} com ${label}.`
+      icon, spin: false, title, text, html: extra,
+      buttons: [
+        { label: 'Cancelar este pagamento', cls: 'sec', onClick: () => { clearTimeout(procTimer); showToast('Pagamento cancelado. Nada foi cobrado.', 'info'); } }
+      ],
+      speak: `${title}. ${text}`
     });
-    procTimer = setTimeout(() => { closeDialog(); registerPayment(c, method, label); }, 2800);
+
+    /* Para a apresentação: tocar na imagem (QR Code ou ícone) confirma o pagamento e avança — sem botão nem texto indicando isso */
+    let done = false;
+    const advance = () => {
+      if (done) return;
+      done = true;
+      clearTimeout(procTimer);
+      closeDialog();
+      registerPayment(c, method, label);
+    };
+    const qr = document.querySelector('#dlgExtra svg');
+    [qr, document.getElementById('dlgIcon')].forEach(el => { if (el) bindTap(el, advance); });
   }
 
   function registerPayment(c, method, label) {
@@ -990,6 +1030,7 @@
     if (c < rem) {
       const falta = remainingCents();
       state.payCents = falta;
+      resetPayMethod();
       setKeypadOpen(false);
       renderStep3Pagamento();
       const sc = document.querySelector('#viewPagamento .scroll-content');
@@ -1127,6 +1168,7 @@
   bindTap(document.getElementById('btnIrPagamento'), () => {
     state.payments = [];
     state.payTyping = false;
+    resetPayMethod();
     setKeypadOpen(false);
     goToStep(3);
   });
@@ -1156,6 +1198,7 @@
   bindTap(document.getElementById('btnFinalizarPagamento'), () => {
     const rem = remainingCents();
     const c = state.payCents;
+    if (!state.paymentMethod) { showToast('Escolha a forma de pagamento primeiro.', 'info'); return; }
     if (c <= 0 || c > rem) return;
     startPayment(c);
   });

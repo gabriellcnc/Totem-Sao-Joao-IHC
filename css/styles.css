@@ -1697,3 +1697,12 @@
     .app.device-tablet .btn-sec, .app.device-mobile .btn-sec { padding: 9px; }
     .app.device-tablet .total-value { font-size: 26px; }
   }
+
+  /* Pagamento: só libera o valor e o botão depois de escolher a forma de pagamento */
+  .pay-step-title { display: block; margin: 4px 0 8px; }
+  .pay-amount-card.locked { opacity: .45; pointer-events: none; filter: grayscale(.4); }
+  .pay-sim-box.pay-choose { border-style: dashed; }
+
+  /* Conteúdo extra do pop-up (QR Code do Pix etc.) */
+  .dlg-extra { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .dlg-extra:empty { display: none; }
