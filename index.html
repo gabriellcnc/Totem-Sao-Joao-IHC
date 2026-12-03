@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Totem São João">
+<meta name="theme-color" content="#003399">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>Autoatendimento – Farmácias São João</title>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="device-totem">
+
+<div class="device-frame">
+<div id="appShell" class="app device-totem">
+  <div id="fullscreenStatus" class="fullscreen-status" role="status"></div>
+
+  <!-- ==================== TELA INICIAL MINIMALISTA ==================== -->
+  <section id="screenInicio" class="inicio" role="button" tabindex="0" aria-label="Toque em qualquer lugar da tela para iniciar">
+    <div class="inicio-cesta" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <path d="M16 10a4 4 0 0 1-8 0"></path>
+        <path d="M12 13v4M10 15h4" stroke="#E30613" stroke-width="2.8"></path>
+      </svg>
+    </div>
+    <h1 class="inicio-titulo">Farmácias São João</h1>
+    <p class="inicio-chamada">Toque em qualquer lugar da tela para iniciar</p>
+  </section>
+
+  <!-- ==================== CABEÇALHO SUPERIOR ==================== -->
+  <header class="topbar">
+    <div class="brand-col">
+      <div class="brand-title">
+        <span class="brand-top">FARMÁCIAS</span>
+        <span class="brand-name">São João</span>
+      </div>
+      <div class="badges-strip">
+        <span id="modeBadge" class="mode-badge">🖥️ Totem Autoatendimento</span>
+        <span id="netBadge" class="net-badge">● Online</span>
+      </div>
+    </div>
+
+    <div class="a11y-toolbar">
+      <button id="btnGuide" class="tool-btn active" type="button" title="Orientação por voz (&quot;Passe o próximo produto&quot;)" aria-label="Orientação por voz" aria-pressed="true">🗣️</button>
+      <button id="btnVoice" class="tool-btn" type="button" title="Leitura por Voz" aria-label="Leitura por Voz">🔊</button>
+      <button id="btnSettings" class="tool-btn" type="button" title="Painel do Avaliador" aria-label="Painel do Avaliador">⚙️</button>
+    </div>
+  </header>
+
+  <!-- ==================== BARRA DE PROGRESSO (4 PASSOS) ==================== -->
+  <nav class="stepper" aria-label="Progresso da compra">
+    <div id="step1" class="step-item active">
+      <span class="step-num">1</span>
+      <span class="step-label">Produtos</span>
+    </div>
+    <div id="step2" class="step-item">
+      <span class="step-num">2</span>
+      <span class="step-label">Conferir</span>
+    </div>
+    <div id="step3" class="step-item">
+      <span class="step-num">3</span>
+      <span class="step-label">Pagamento</span>
+    </div>
+    <div id="step4" class="step-item">
+      <span class="step-num">4</span>
+      <span class="step-label">Conclusão</span>
+    </div>
+  </nav>
+
+  <!-- ==================== ETAPA 1: PRODUTOS ==================== -->
+  <main id="viewProdutos" class="screen-view active">
+    <div class="scan-header-area">
+      <h2 class="section-heading">Passe os produtos no leitor</h2>
+
+      <div class="scan-row">
+        <button id="btnBiparProduto" class="leitor-box" type="button">
+          <div class="barcode-anim-box" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2">
+              <path d="M3 5v14M7 5v14M10 5v14M14 5v14M18 5v14M21 5v14"></path>
+            </svg>
+            <div class="laser-beam"></div>
+          </div>
+          <div class="leitor-texts">
+            <strong>Passar próximo produto</strong>
+            <span>Toque aqui para bipar o item</span>
+          </div>
+        </button>
+      </div>
+
+      <!-- Feedback visível da leitura -->
+      <div id="scanStatus" class="scan-status idle" role="status" aria-live="polite">
+        <span id="ssIcon" class="ss-icon" aria-hidden="true">👉</span>
+        <div class="ss-text"><strong id="ssTitle">Passe o primeiro produto no leitor</strong><span id="ssSub">Aproxime o código de barras do leitor</span></div>
+      </div>
+
+      <!-- Prateleira Rápida -->
+      <div id="shelfDrawer" class="shelf-drawer">
+        <button id="btnToggleShelf" class="shelf-toggle" type="button">
+          <span>📦 Prateleira rápida (selecionar item específico)</span>
+          <span id="shelfChevron">▼</span>
+        </button>
+        <div id="shelfItemsList" class="shelf-items"></div>
+      </div>
+    </div>
+
+    <!-- Alerta Inline de Falha Simulada (T2) -->
+    <div id="scanAlertBox" class="inline-alert" role="alert">
+      <span>⚠️ Falha na leitura do código de barras. Tente aproximar novamente.</span>
+      <button id="btnRetryScan" type="button">Tentar novamente</button>
+    </div>
+
+    <!-- Lista de Itens Bipados -->
+    <div id="cartListContainer" class="lista-itens">
+      <div class="empty-cart-box">
+        Nenhum produto adicionado ainda.<br>
+        Toque em <strong>"Passar próximo produto"</strong>.
+      </div>
+    </div>
+
+    <!-- Resumo Fixo na Base -->
+    <div class="bottom-summary-bar">
+      <div class="total-row">
+        <span class="total-label">Total (<span id="totalUnits">0</span> un.)</span>
+        <span id="totalAmount" class="total-value">R$ 0,00</span>
+      </div>
+
+      <button id="btnConferirCompra" class="btn-primary-green" type="button" disabled>
+        CONFERIR COMPRA
+      </button>
+
+      <div class="sec-actions-grid">
+        <button id="btnCancelarCompra" class="btn-sec danger" type="button">Cancelar</button>
+        <button id="btnChamarAjuda" class="btn-sec" type="button">🙋 Chamar atendente</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== ETAPA 2: CONFERIR ==================== -->
+  <main id="viewConferir" class="screen-view">
+    <div class="scroll-content">
+      <h2 class="section-heading">Confira os itens da compra</h2>
+
+      <!-- CPF Clube São João / PBM -->
+      <div class="card-panel">
+        <span class="panel-title">CPF na Nota / Clube São João (opcional)</span>
+        <p class="panel-sub">
+          Informe seu CPF para aplicar automaticamente <strong>15% de desconto PBM/Clube</strong> em medicamentos.
+        </p>
+        <div class="cpf-row">
+          <input id="inputCpf" type="text" inputmode="none" readonly maxlength="14" placeholder="Toque aqui para digitar o CPF">
+          <button id="btnAplicarCpf" class="btn-azul" type="button">Aplicar</button>
+        </div>
+        <div id="cpfKeypad" class="pay-keypad">
+          <button type="button" class="pay-key" data-cpf="1">1</button>
+          <button type="button" class="pay-key" data-cpf="2">2</button>
+          <button type="button" class="pay-key" data-cpf="3">3</button>
+          <button type="button" class="pay-key" data-cpf="4">4</button>
+          <button type="button" class="pay-key" data-cpf="5">5</button>
+          <button type="button" class="pay-key" data-cpf="6">6</button>
+          <button type="button" class="pay-key" data-cpf="7">7</button>
+          <button type="button" class="pay-key" data-cpf="8">8</button>
+          <button type="button" class="pay-key" data-cpf="9">9</button>
+          <button type="button" class="pay-key" data-cpf="clear" style="font-size:15px;">Limpar</button>
+          <button type="button" class="pay-key" data-cpf="0">0</button>
+          <button type="button" class="pay-key" data-cpf="back" aria-label="Apagar">⌫</button>
+          <button type="button" class="pay-key wide" data-cpf="apply">Aplicar CPF</button>
+        </div>
+        <button id="btnCpfDemo" class="btn-cpf-demo" type="button">
+          ⚡ Usar CPF Clube São João (111.444.777-35)
+        </button>
+        <div id="pbmSavingsBanner" class="pbm-savings-banner">
+          ✅ Clube São João ativo! Economia de <span id="pbmSavingsVal">R$ 0,00</span> nos medicamentos.
+        </div>
+      </div>
+
+      <!-- Resumo dos Itens -->
+      <div class="card-panel">
+        <span class="panel-title" style="margin-bottom:8px;">Itens conferidos</span>
+        <div id="reviewItemsList" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+    </div>
+
+    <div class="bottom-summary-bar">
+      <div class="total-row">
+        <span class="total-label">Total a pagar</span>
+        <span id="reviewTotalVal" class="total-value">R$ 0,00</span>
+      </div>
+      <button id="btnIrPagamento" class="btn-primary-green" type="button">IR PARA PAGAMENTO</button>
+      <button id="btnVoltarProdutos" class="btn-sec" type="button">← Voltar aos produtos</button>
+    </div>
+  </main>
+
+  <!-- ==================== ETAPA 3: PAGAMENTO ==================== -->
+  <main id="viewPagamento" class="screen-view">
+    <div class="scroll-content">
+      <h2 class="section-heading">Escolha o pagamento (simulado)</h2>
+      <p class="panel-sub" style="margin-top:0;">
+        Ambiente de demonstração — nenhum dado bancário real é solicitado.
+      </p>
+
+      <div class="card-panel pay-amount-card">
+        <span class="panel-title">Valor a pagar agora</span>
+        <div id="payPaidList" class="pay-paid-list"></div>
+        <div class="pay-amount-row">
+          <div id="payAmountDisplay" class="pay-amount-display" aria-live="polite">R$ 0,00</div>
+          <button id="btnToggleKeypad" class="btn-azul" type="button">Alterar valor</button>
+        </div>
+        <div id="payAmountHint" class="pay-amount-hint"></div>
+        <div id="payKeypad" class="pay-keypad">
+          <button type="button" class="pay-key" data-key="1">1</button>
+          <button type="button" class="pay-key" data-key="2">2</button>
+          <button type="button" class="pay-key" data-key="3">3</button>
+          <button type="button" class="pay-key" data-key="4">4</button>
+          <button type="button" class="pay-key" data-key="5">5</button>
+          <button type="button" class="pay-key" data-key="6">6</button>
+          <button type="button" class="pay-key" data-key="7">7</button>
+          <button type="button" class="pay-key" data-key="8">8</button>
+          <button type="button" class="pay-key" data-key="9">9</button>
+          <button type="button" class="pay-key" data-key="00">00</button>
+          <button type="button" class="pay-key" data-key="0">0</button>
+          <button type="button" class="pay-key" data-key="back" aria-label="Apagar">⌫</button>
+          <button type="button" class="pay-key wide" data-key="all">Pagar tudo que falta</button>
+        </div>
+      </div>
+
+      <div class="pay-list">
+        <button class="pay-option-btn selected" data-pay="Pix (QR Code)" type="button">
+          <span class="pay-opt-icon">💠</span>
+          <div>
+            <span class="pay-opt-title">Pix (QR Code instantâneo)</span>
+            <span class="pay-opt-desc">Pagamento rápido pelo celular</span>
+          </div>
+        </button>
+
+        <button class="pay-option-btn" data-pay="Cartão de Crédito / Débito" type="button">
+          <span class="pay-opt-icon">💳</span>
+          <div>
+            <span class="pay-opt-title">Cartão de Crédito / Débito</span>
+            <span class="pay-opt-desc">Aproxime ou insira na maquininha</span>
+          </div>
+        </button>
+
+        <button class="pay-option-btn" data-pay="Vale-Alimentação" type="button">
+          <span class="pay-opt-icon">🥗</span>
+          <div>
+            <span class="pay-opt-title">Vale-Alimentação</span>
+            <span class="pay-opt-desc">Alelo, Pluxee, Ticket, VR</span>
+          </div>
+        </button>
+      </div>
+
+      <div id="paySimBox" class="pay-sim-box"></div>
+    </div>
+
+    <div class="bottom-summary-bar">
+      <div class="total-row">
+        <span class="total-label">Total final</span>
+        <span id="payTotalVal" class="total-value">R$ 0,00</span>
+      </div>
+      <div id="payPaidRow" class="total-row pay-sub-row" style="display:none;">
+        <span class="total-label">Já pago</span>
+        <span id="payPaidVal" class="pay-sub-val ok">R$ 0,00</span>
+      </div>
+      <div id="payRemainRow" class="total-row pay-sub-row" style="display:none;">
+        <span class="total-label">Falta pagar</span>
+        <span id="payRemainVal" class="pay-sub-val warn">R$ 0,00</span>
+      </div>
+      <button id="btnFinalizarPagamento" class="btn-primary-green" type="button">FINALIZAR PAGAMENTO</button>
+      <button id="btnVoltarConferir" class="btn-sec" type="button">← Voltar à conferência</button>
+    </div>
+  </main>
+
+  <!-- ==================== ETAPA 4: CONCLUSÃO ==================== -->
+  <main id="viewConclusao" class="screen-view">
+    <div class="scroll-content">
+      <div class="done-banner">
+        <div style="font-size: clamp(34px, 4cqw, 52px); line-height:1; margin-bottom:6px;">✅</div>
+        <h2 style="margin:0 0 4px 0; font-size: clamp(20px, 2.4cqw, 30px);">Compra finalizada!</h2>
+        <p style="margin:0; font-size: clamp(13.5px, 1.6cqw, 20px);">Obrigado por escolher as Farmácias São João.</p>
+      </div>
+
+      <div id="ratingBox" class="rating-box" role="group" aria-labelledby="ratingTitle">
+        <p id="ratingTitle" class="rating-title">Como foi sua experiência?</p>
+        <div class="rating-stars">
+          <button type="button" class="rating-star" data-star="1" aria-label="1 estrela">★</button>
+          <button type="button" class="rating-star" data-star="2" aria-label="2 estrelas">★</button>
+          <button type="button" class="rating-star" data-star="3" aria-label="3 estrelas">★</button>
+          <button type="button" class="rating-star" data-star="4" aria-label="4 estrelas">★</button>
+          <button type="button" class="rating-star" data-star="5" aria-label="5 estrelas">★</button>
+        </div>
+        <div class="rating-bar"><i id="ratingBar"></i></div>
+        <p class="rating-hint">Escolha de 1 a 5 estrelas. Você pode mudar antes de enviar.</p>
+        <button id="btnSendRating" class="btn-primary-green" type="button" hidden style="margin-top:8px;">ENVIAR AVALIAÇÃO</button>
+      </div>
+
+      <div id="receiptBox" class="receipt-box"></div>
+    </div>
+
+    <div class="bottom-summary-bar">
+      <button id="btnNovaCompra" class="btn-primary-green" type="button">Nova Compra</button>
+    </div>
+  </main>
+
+  <!-- ==================== MODAL AJUDA ==================== -->
+  <div id="toastBox" class="toast-box" role="status" aria-live="polite"></div>
+  <div id="modalDialog" class="modal-backdrop" style="z-index:95;" role="alertdialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <div class="modal-card">
+      <div class="modal-body" style="text-align:center;">
+        <div id="dlgIcon" class="dlg-icon" aria-hidden="true"></div>
+        <h3 id="dlgTitle" class="dlg-title"></h3>
+        <p id="dlgText" class="dlg-text"></p>
+        <div id="dlgBtns" class="dlg-btns"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="modalAjuda" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>🙋 Atendimento Solicitado</h3>
+        <button id="btnFecharAjuda" class="btn-close-modal" type="button">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <div style="font-size:44px;">👨‍⚕️</div>
+        <p style="margin:0; font-size:16px; font-weight:800;">
+          Um colaborador das Farmácias São João já foi chamado para ajudar você!
+        </p>
+        <p style="margin:0; font-size:13.5px; color:var(--texto-sec);">
+          Aguarde no equipamento ou continue sua compra normalmente.
+        </p>
+        <button id="btnOkAjuda" class="btn-primary-green" style="min-height:54px; padding:12px; font-size:16px;" type="button">Continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL PAINEL DO AVALIADOR (⚙️) ==================== -->
+  <div id="modalEvaluator" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>⚙️ Painel do Avaliador (IHC)</h3>
+        <button id="btnFecharEvaluator" class="btn-close-modal" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+
+        <!-- 1. Dispositivo, Escala e Tela Cheia -->
+        <div class="eval-section">
+          <h4>1. Dispositivo, Escala & Tela Cheia</h4>
+          <div class="dev-grid">
+            <button class="dev-opt-btn active" data-dev="totem" type="button">🖥️ Totem</button>
+            <button class="dev-opt-btn" data-dev="tablet" type="button">📱 Tablet</button>
+            <button class="dev-opt-btn" data-dev="mobile" type="button">📲 Celular</button>
+          </div>
+          <div style="margin-top:8px;">
+            <span style="display:block; font-size:12px; font-weight:800; margin-bottom:5px; color:var(--texto-sec);">🔍 Escala da interface</span>
+            <div class="scale-grid">
+              <button class="dev-opt-btn scale-opt-btn" data-scale="0.85" aria-pressed="false" type="button">85%</button>
+              <button class="dev-opt-btn scale-opt-btn active" data-scale="1" aria-pressed="true" type="button">100%</button>
+              <button class="dev-opt-btn scale-opt-btn" data-scale="1.15" aria-pressed="false" type="button">115%</button>
+              <button class="dev-opt-btn scale-opt-btn" data-scale="1.40" aria-pressed="false" type="button">140%</button>
+            </div>
+          </div>
+          <button id="btnFullscreen" class="mini-btn go" style="width:100%; margin-top:8px; padding:10px; font-size:12.5px;" type="button">
+            ⛶ Tela Cheia (Fullscreen)
+          </button>
+        </div>
+
+        <!-- 2. Roteiro Oficial T1-T4 e Rede -->
+        <div class="eval-section">
+          <h4>2. Roteiro Oficial T1–T4 & Rede</h4>
+          <label class="toggle-line">
+            <span>🧪 Roteiro Oficial T1–T4 (falha auto na 3ª tentativa)</span>
+            <input id="chkOfficialT1T4" type="checkbox" checked>
+          </label>
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            <button id="btnToggleNetwork" class="mini-btn" style="flex:1; padding:9px;" type="button">
+              📡 Rede: Online / Offline
+            </button>
+            <button id="btnNextParticipant" class="mini-btn err" style="padding:9px;" type="button">
+              🔄 Zerar / Próximo Participante
+            </button>
+          </div>
+          <p id="offlineQueueText" style="margin:6px 0 0 0; font-size:11.5px; color:var(--texto-sec);">
+            Status: Online · Fila local pendente: 0 venda(s).
+          </p>
+        </div>
+
+        <!-- 3. Cronômetro T1-T4 -->
+        <div class="eval-section">
+          <h4>3. Cronômetro por Tarefa (Limite 90s)</h4>
+          <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; background:#FFFFFF; padding:8px; border-radius:8px; border:1px solid var(--borda); margin-bottom:8px;">
+            <span>Toques: <strong id="lblTaps">0</strong></span>
+            <span>Erros reais: <strong id="lblRealErrors" style="color:var(--vermelho);">0</strong></span>
+            <span>Formas de pgto: <strong id="lblPayParts">0</strong></span>
+            <span>Falha T2: <strong id="lblT2Status">Armada</strong></span>
+          </div>
+
+          <div id="tasksContainer"></div>
+
+          <div style="background:var(--amarelo-bg); border:1px solid var(--amarelo-borda); border-radius:8px; padding:8px; font-size:11.5px; color:#92400E;">
+            <strong>Perguntas neutras de apoio:</strong><br>
+            • "O que aconteceu?" (após falha simulada em T2)<br>
+            • "Qual é o valor agora?" (após retirar item em T3)<br>
+            <em>Nota: A falha simulada em T2 não é contada como erro do usuário.</em>
+          </div>
+        </div>
+
+        <!-- 4. Calculadora SUS (0 a 100) -->
+        <div class="eval-section">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <h4 style="margin:0;">4. Calculadora SUS (10 itens, 1 a 5)</h4>
+            <span id="susResultBadge" style="background:var(--azul); color:#FFFFFF; padding:3px 9px; border-radius:7px; font-size:12px; font-weight:900;">
+              SUS: -- / 100
+            </span>
+          </div>
+          <div id="susListContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+
+        <!-- Avaliações dos clientes -->
+        <div class="eval-section">
+          <h4>⭐ Avaliações dos Clientes</h4>
+          <div id="ratingsSummary" style="font-size:12px;"></div>
+          <button id="btnClearRatings" class="mini-btn err" style="width:100%; margin-top:8px; padding:9px;" type="button">🗑️ Apagar avaliações</button>
+        </div>
+
+        <!-- 5. Cadastro Rápido de Produto Real -->
+        <div class="eval-section">
+          <h4>5. ➕ Cadastrar Produto Real (localStorage)</h4>
+          <div class="field-group">
+            <label>Código EAN-13</label>
+            <input id="inpProdCode" type="text" placeholder="Ex: 7891234567890">
+          </div>
+          <div class="field-group">
+            <label>Nome do produto</label>
+            <input id="inpProdName" type="text" placeholder="Ex: Paracetamol 750mg">
+          </div>
+          <div class="field-group">
+            <label>Preço (R$)</label>
+            <input id="inpProdPrice" type="number" step="0.01" placeholder="Ex: 12.90">
+          </div>
+          <label class="toggle-line" style="font-size:12.5px;">
+            <span>Medicamento (desconto 15% PBM/Clube)</span>
+            <input id="chkProdMed" type="checkbox" checked>
+          </label>
+          <button id="btnAddCatalogProd" class="btn-azul" style="width:100%; padding:11px; margin-top:4px;" type="button">
+            Salvar Produto no Catálogo
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="js/viewport.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
