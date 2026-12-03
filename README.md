@@ -15,15 +15,6 @@ python3 -m http.server 8000
 # abra http://localhost:8000
 ```
 
-## Publicar no GitHub Pages
-
-1. Coloque o conteúdo deste projeto na raiz do repositório e faça o push.
-2. Vá em **Settings → Pages**.
-3. Em **Source**, escolha **Deploy from a branch**, selecione a branch `main` e a pasta `/ (root)`.
-4. Salve e aguarde 1 a 2 minutos. O site ficará em `https://SEU-USUARIO.github.io/NOME-DO-REPO/`.
-
-Os caminhos são relativos e o GitHub Pages diferencia maiúsculas de minúsculas, então mantenha os nomes dos arquivos como estão.
-
 ## Estrutura do projeto
 
 ```
